@@ -1,0 +1,15 @@
+{
+  "appId": "ru.naumov.fpvshkola",
+  "appName": "Лётная школа FPV",
+  "webDir": "www",
+  "backgroundColor": "#0a0c18",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": []
+  }
+}

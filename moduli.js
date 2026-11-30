@@ -14,6 +14,9 @@ const CFG = window.KURSY || {};
 const RED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CLUB = CFG.club || 'vzlet', GRP = 'grp' in CFG ? CFG.grp : ' Взлёта';
 const KEY = CFG.store || 'vz_kurs', PASS = 0.7;
+/* 30.11.2026: лёгкая сборка "просто игра" (config.js: igra: true, её ставит только apk/sborka.py): без учеников, педагога,
+   рейтинга и сервера. Задание "с тренером" отмечает сам игрок, на сервер ничего не уходит. На сайте igra нет - всё как было. */
+const IGRA = !!CFG.igra;
 const PREVIEW_OPEN = CFG.open || ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];   // пробная версия: все модули открыты для проверки
 const isCoach = () => typeof MODE !== 'undefined' && MODE === 'coach';
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -416,7 +419,7 @@ function bodyCls() {
   B.toggle('kr-on', on); B.toggle('kr-co', on && isCoach() && !CO.as);
 }
 /* кнопка "нашёл ошибку" в шапке курса (сама плавающая кнопка во вкладке Курс скрыта) */
-const bugBtn = () => '<button class="kr-bug" data-k="bug" title="Нашёл ошибку? Сообщить" aria-label="Сообщить об ошибке">⚠</button>';
+const bugBtn = () => IGRA ? '' : '<button class="kr-bug" data-k="bug" title="Нашёл ошибку? Сообщить" aria-label="Сообщить об ошибке">⚠</button>';
 /* ---------- назад / вперёд: история экранов и "дальше по порядку" ---------- */
 const NAV = { h: [], i: -1, off: false };
 function navCur() {
@@ -528,7 +531,7 @@ function setHtml(live) {
   return `<details class="kr-card kr-set"><summary>⚙ Настройки</summary>
     <div class="kr-sec">Уровень</div><div class="kr-lvs sm">${LV.map(v => `<button data-k="lvlall" data-v="${v.n}" class="${v.n === lv ? 'on' : ''}" aria-pressed="${v.n === lv}">${v.e} ${E(v.t)}<small>${E(v.s)}</small></button>`).join('')}</div>
     <p class="mut">Задания те же, но глубже: больше подробностей, сложнее вопросы. Уровень ставится по классу, тренер может поменять.</p>
-    ${viewRow()}<button class="kr-btn sm" data-k="bug">⚠ Сообщить об ошибке</button><button class="kr-btn sm" data-k="tour">❔ Как пользоваться курсом</button></details>`;
+    ${viewRow()}${IGRA ? '' : '<button class="kr-btn sm" data-k="bug">⚠ Сообщить об ошибке</button>'}<button class="kr-btn sm" data-k="tour">❔ Как пользоваться курсом</button></details>`;
 }
 /* тур при первом входе: подсвечиваем по очереди главные места экрана */
 const TOUR = [
@@ -601,7 +604,7 @@ function modView(id) {
   mount(h); bars();
 }
 const ROADALL = {};
-const coachWait = tid => { const L = K.lib[tid], t = S.t[tid]; return !!t && L.steps.some((st, i) => st.s === 'coach' && t.s[i] && t.s[i].ok && !t.s[i].acc); };
+const coachWait = tid => { const L = K.lib[tid], t = S.t[tid]; return !IGRA && !!t && L.steps.some((st, i) => st.s === 'coach' && t.s[i] && t.s[i].ok && !t.s[i].acc); };
 const waitingCoach = m => m.tasks.some(coachWait);
 
 function taskView(tid, step) {
@@ -623,7 +626,7 @@ function taskHead(tid, step) {
       <button data-k="step" data-i="-1" class="${step === -1 ? 'on' : ''}" ${t.done ? '' : 'disabled'}>📊 Итог</button></div></div>`;
 }
 function headSync() { const h = box && VIEW.t && $('#krHead', box); if (h) h.innerHTML = taskHead(VIEW.t, VIEW.step); navSync(); }
-function stepName(st) { if (st.name) return st.name; return { cards: 'Материал', game: 'Тренажёр', quiz: 'Проверка', fly: 'Полёт', coach: 'С тренером' }[st.s] || st.s; }
+function stepName(st) { if (st.name) return st.name; return { cards: 'Материал', game: 'Тренажёр', quiz: 'Проверка', fly: 'Полёт', coach: IGRA ? 'С дроном' : 'С тренером' }[st.s] || st.s; }
 
 /* шаг пройден: отмечаем, открываем следующий */
 function stepOk(tid, i, res) {
@@ -654,7 +657,7 @@ function summary(tid, stg) {
   const rows = L.steps.map((st, i) => { const x = t.s[i] || {};
     const res = x.best != null ? Math.round(x.best * 100) + '%' + (x.att > 1 ? ' · ' + x.att + ' попыт.' : '') : x.ok ? '✓' : '-';
     const extra = x.viaX ? ' · 🔁 доп. задание' : '';
-    const cw = st.s === 'coach' && x.ok ? (x.acc ? ' · ✓ тренер принял' : ' · ⏳ ждёт тренера') : '';
+    const cw = !IGRA && st.s === 'coach' && x.ok ? (x.acc ? ' · ✓ тренер принял' : ' · ⏳ ждёт тренера') : '';
     const fl = (st.s === 'fly' || st.s === 'rec') && x.v ? ' · ' + E(x.v) : '';
     const lvT = x.lv ? ' · ' + lvInfo(x.lv).e : '';
     return `<li><span>${i + 1}. ${E(stepName(st))}</span><span>${x.date ? E(x.date) + ' · ' : ''}${res}${lvT}${extra}${cw}${fl}</span></li>`; }).join('');
@@ -820,6 +823,13 @@ function flyStep(tid, i, st, stg) {
 /* ---------- задание с тренером ---------- */
 function coachStep(tid, i, st, stg) {
   const x = stepSt(tid, i);
+  if (IGRA) {   /* просто игра: педагога нет, задание с настоящим дроном игрок отмечает сам */
+    if (x.ok) { stg.innerHTML = `<div class="kr-done">✓ Отмечено.</div><div class="kr-end"><div class="acts">${nextBtn(tid, i)}</div></div>`; return; }
+    const h = /тренер/i.test(st.h) ? 'Задание с настоящим дроном' : st.h, p = String(st.p || '').replace(/\s*Тренер принимает\.?\s*$/, '').replace(/^На занятии(, | )?:?\s*/, 'С настоящим дроном: ');
+    stg.innerHTML = `<div class="kr-sec">${E(h)}</div><p style="font-size:15px;margin-bottom:12px">✋ ${E(p)}</p><p class="mut" style="margin-bottom:12px">Это задание для настоящего дрона. Летай только вместе со взрослым. Нет дрона - отметь и иди дальше.</p><form class="kr-in"><button class="kr-btn pri">✓ Готово, дальше</button></form>`;
+    $('form', stg).onsubmit = e => { e.preventDefault(); stepOk(tid, i, { acc: today() }); snd('ok'); coachStep(tid, i, st, stg); };
+    return;
+  }
   if (x.ok) {
     stg.innerHTML = `${x.acc ? '<div class="kr-done">✓ Тренер принял задание.</div>' : `<div class="kr-wait">⏳ Отправлено ${E(x.date)}. Тренер проверит на занятии.</div>`}${x.c ? `<p class="mut" style="margin-top:10px">Твой комментарий: ${E(x.c)}</p>` : ''}
       <div class="kr-end"><div class="acts">${nextBtn(tid, i)}</div></div>`;
@@ -1079,7 +1089,7 @@ function gStory(stg, st, hint, done, lv) {
 /* помощники для тренажёров курса (K.games): звук, вибро, пояснение после ответа */
 K.H = { snd: (...a) => snd(...a), buzz: (...a) => buzz(...a), whyBox: (...a) => whyBox(...a), toast: (...a) => toastK(...a), E, shuf, pick, RED };
 const SPK_API = CFG.api || 'https://functions.yandexcloud.net/d4e4vhndceg7scc0mh3b';
-const spkCall = q => fetch(SPK_API, { method: 'POST', body: JSON.stringify(q) }).then(r => r.json());
+const spkCall = q => IGRA ? Promise.reject(new Error('network')) : fetch(SPK_API, { method: 'POST', body: JSON.stringify(q) }).then(r => r.json());
 const sesS = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 /* ---------- рейтинг курса (rejting.js): теория = очки заданий без полётных, после обнуления на сервере - с нуля ---------- */
 const RJ = () => window.KURS_REJT || null;
@@ -2087,7 +2097,7 @@ function eyeShow() {
 
 /* ---------- "Нашёл ошибку?" без общего скрипта сайта: своё окно, сообщение уходит на сервер (op bugadd) ---------- */
 const BUGK = [['🚫', 'Не открывается'], ['✖️', 'Не засчитался ответ'], ['💫', 'Пропали очки'], ['👆', 'Не работает кнопка'], ['✏️', 'Ошибка в тексте'], ['💬', 'Другое']];
-function bugOpen() {
+function bugOpen() { if (IGRA) return;
   if (document.getElementById('krBugD')) return;
   const where = (CFG.name || 'Курс') + ': ' + (VIEW.t ? K.lib[VIEW.t].t + (VIEW.step >= 0 ? ', часть ' + (VIEW.step + 1) : '') : VIEW.m ? mName(mOf(VIEW.m)) : 'модули');
   const d = document.createElement('div'); let kind = '';
@@ -2171,7 +2181,7 @@ document.addEventListener('click', e => {
   else if (k === 'game' || k === 'gamex') { const L = K.lib[VIEW.t]; gameStep(VIEW.t, +b.dataset.i, L.steps[+b.dataset.i], $('#krStage', box), k === 'gamex'); }
   else if (k === 'refly') { const x = stepSt(VIEW.t, +b.dataset.i); x.ok = false; flyStep(VIEW.t, +b.dataset.i, K.lib[VIEW.t].steps[+b.dataset.i], $('#krStage', box)); }
   else if (k === 'reread') { const L = K.lib[VIEW.t], c = L.steps.findIndex(s => s.s === 'cards'); taskView(VIEW.t, c < 0 ? 0 : c); }
-  else if (k === 'bug') { const s = document.querySelector('.spkbug'); if (s) s.click(); else bugOpen(); }
+  else if (k === 'bug') { if (IGRA) return; const s = document.querySelector('.spkbug'); if (s) s.click(); else bugOpen(); }
   else if (k === 'fx') { fxSet(b.dataset.v); snd('tap'); }
   else if (k === 'big') { bigSet(!BIG); snd('tap'); }
   else if (k === 'lvlall') { K.mods.forEach(m => { S.lvl[m.id] = +b.dataset.v; }); save(); snd('tap'); home(); toastK('Уровень: ' + lvInfo(+b.dataset.v).t); const st = $('.kr-set', box); if (st) st.open = true; }
