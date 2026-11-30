@@ -36,18 +36,18 @@ sleep 3
 
 # этаж 1, урок у телевизора
 js "SHKOLA.floor(0,'teor');setTimeout(function(){var b=document.getElementById('shTv');console.log('PROBA knopka uroka '+!!b);if(b)b.click();},3500);"
-sleep 45; snap 03-etazh1-urok
+sleep 90; snap 03-etazh1-urok   # эмулятор рисует без видеокарты, комната урока строится около минуты
 js "var b=[].slice.call(document.querySelectorAll('button')).filter(function(e){return e.offsetParent&&/Лера рассказывает/.test(e.textContent);})[0];console.log('PROBA knopka Lery '+!!b);if(b)b.click();setTimeout(function(){__R('golos-8s');},8000);"
-sleep 12; snap 04-lera-govorit
+sleep 14; snap 04-lera-govorit
 # сворачиваем: каждую секунду пишем, играет ли звук
 js "var n=0,iv=setInterval(function(){__R('svernuli-'+n);if(++n>14)clearInterval(iv);},1000);"
 sleep 2
 adb shell input keyevent KEYCODE_HOME; sleep 6; snap 05-svernuto
-adb shell am start -W -n $P/.MainActivity; sleep 8; snap 06-vernulis
+adb shell am start -W -n $P/.MainActivity; sleep 12; snap 06-vernulis
 
 # этаж 3, комната практики (отдельная страница внутри игры)
 js "SHKOLA.floor(2,'prak');setTimeout(function(){var b=document.getElementById('shRoom');console.log('PROBA knopka komnaty '+!!b);if(b)b.click();},3500);"
-sleep 50; snap 07-etazh3-komnata
+sleep 100; snap 07-etazh3-komnata
 js "try{var f=document.querySelector('#komOv iframe'),w=f&&f.contentWindow;console.log('PROBA komnata '+JSON.stringify({est:!!f,adres:f&&f.src.replace(/.*localhost/,''),igra:w&&w.KURS_IGRA,naruzhu:w&&w.KURS_IGRA_STOP,three:w&&typeof w.THREE}));}catch(e){console.log('PROBA komnata ошибка '+e);}"
 sleep 2
 adb shell input keyevent KEYCODE_BACK; sleep 5; snap 08-nazad-iz-komnaty
