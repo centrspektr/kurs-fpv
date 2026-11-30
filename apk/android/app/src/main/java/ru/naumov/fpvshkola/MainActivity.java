@@ -1,6 +1,9 @@
 package ru.naumov.fpvshkola;
 
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
@@ -13,6 +16,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * Лётная школа FPV - сборка "просто игра".
@@ -62,6 +67,25 @@ public class MainActivity extends BridgeActivity {
                 Toast.makeText(MainActivity.this, "Нажми ещё раз, чтобы свернуть игру", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        proba(intent);
+    }
+
+    /**
+     * Только для ТЕСТОВОЙ сборки (debug): проверка на эмуляторе присылает шаг проверки (apk/proba-emulyator.sh),
+     * например "открой этаж 1". В сборке для магазина (release) этот вход не работает.
+     */
+    private void proba(Intent intent) {
+        if (intent == null || (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+        String b = intent.getStringExtra("proba");
+        if (b == null || getBridge() == null) return;
+        final String js = new String(Base64.decode(b, Base64.DEFAULT), StandardCharsets.UTF_8);
+        final WebView web = getBridge().getWebView();
+        web.post(() -> web.evaluateJavascript(js, null));
     }
 
     private void fullScreen() {
