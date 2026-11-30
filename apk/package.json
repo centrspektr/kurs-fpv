@@ -1,0 +1,17 @@
+{
+  "name": "letnaya-shkola-fpv-apk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Обёртка Capacitor: Лётная школа FPV как приложение Android (сборка \"просто игра\")",
+  "scripts": {
+    "www": "python3 sborka.py --strogo",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

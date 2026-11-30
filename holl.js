@@ -309,6 +309,7 @@ function build(X) {
     var ch = K.grp(.2, 0, -1.15, .25); g.add(ch); var fab = K.std('#2b3a55', .85, 0); K.cyl(.26, .28, .04, dark, 0, .03, 0, ch, 16); K.cyl(.03, .03, .4, steelM, 0, .25, 0, ch, 8); K.rb(.5, .1, .5, .04, fab, 0, .5, 0, ch); K.rb(.5, .62, .09, .04, fab, 0, .86, -.24, ch);
     G.add(g); X.block(RX, RZ, 1.82, .56); X.block(RX + .2, RZ - 1.15, .3, .3);
     ST.rec = { o: g, kind: 'q', at: [RX, RZ + 1.55], look: [RX, 1.1, RZ], q: { card: function () { var S = window.SHKOLA_HOLL, w = null; try { w = S && S.who ? S.who() : null; } catch (e) {}
+        if (S && !S.login && window.KURSY && KURSY.igra) return { sm: 'РЕСЕПШЕН', h: 'Мой прогресс', p: 'Здесь видно, что уже пройдено.', acts: '<button class="k-b pri" data-a="q:prog">Открыть</button>' };   /* 30.11: сборка "просто игра" - без входа */
         if (!S || !S.login) return { sm: 'РЕСЕПШЕН', h: 'Вход и мой прогресс', p: 'Здесь можно войти по своему коду и посмотреть, что уже пройдено.', acts: '<button class="k-b pri" data-a="q:prog">Открыть</button>' };
         /* 26.11: вход по коду теперь есть прямо здесь (раньше была только надпись) */
         return { sm: 'РЕСЕПШЕН', h: w ? 'Привет, ' + String(w.first || 'ученик').replace(/[<>&"]/g, '') + '!' : 'Вход и мой прогресс', p: w ? 'Ты вошёл по коду. Здесь видно, что уже пройдено.' : 'Войди по коду от педагога - прогресс сохранится. Можно и без кода.',

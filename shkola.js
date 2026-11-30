@@ -265,7 +265,7 @@ window.SHKOLA_HOLL = {
   info: function () { var done = 0, mods = MODS.map(function (m, i) { var s = modState(i); if (s === 'done') done++; return { n: m.n, t: m.t, st: s, c: col(i), p: Math.round(I.prog(m.id) * 100) }; }); return { mods: mods, next: nextFloor(), done: done }; },
   menu: function (noPush) { if (HALLON) openLift(!noPush); },
   progress: function () { openWin(null, 'Мой прогресс'); },
-  who: function () { var m = me(); return m ? { first: m.first || '', cls: m.cls || '' } : null; }, login: UL ? function () { loginOpen(); } : null };
+  who: function () { var m = me(); return m ? { first: m.first || '', cls: m.cls || '' } : null; }, login: UL && !(window.KURSY && KURSY.igra) ? function () { loginOpen(); } : null };   /* 30.11: в сборке "просто игра" входа по коду нет */
 /* 26.11: вход по коду. На ресепшене было написано "войти по своему коду", а самого входа в школе не было.
    Тот же запрос, что на странице prosto-new.html (адрес сервера из config.js, не меняем). */
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
