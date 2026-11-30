@@ -11,7 +11,7 @@ on:
     branches: ['claude/project-thread-q5z4of']
 
 permissions:
-  contents: read
+  contents: write   # только чтобы положить APK в черновик выпуска; файлы репозитория сборка не меняет
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -61,6 +61,14 @@ jobs:
           path: apk/gotovo/*.apk
           compression-level: 0
           retention-days: 30
+      # Черновик выпуска "apk-test" виден только владельцу репозитория (не публичный): оттуда APK можно скачать одним файлом.
+      - name: APK в черновик выпуска
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-test --yes 2>/dev/null || true
+          gh release create apk-test --draft --target "$GITHUB_SHA" --title "Лётная школа FPV: тестовый APK, сборка ${APK_NOMER}" \
+            --notes "Тестовая сборка для личной установки (подпись тестовая). Не для RuStore и не для раздачи." apk/gotovo/*.apk
 
   proba:
     name: Запуск на эмуляторе телефона (без интернета)
@@ -95,3 +103,9 @@ jobs:
           name: proba-emulyator
           path: apk/proba
           retention-days: 14
+      - name: Снимки в черновик выпуска
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd apk && zip -q -r proba-emulyator.zip proba && gh release upload apk-test proba-emulyator.zip --clobber
