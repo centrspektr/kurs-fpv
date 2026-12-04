@@ -77,6 +77,22 @@ css.textContent = [
   'body.mn-ul #kmn .k-top .k-ic{width:44px;height:44px;border:1px solid rgba(255,255,255,.34);background:rgba(6,7,12,.28);backdrop-filter:none;-webkit-backdrop-filter:none;color:#ece8e0;box-shadow:0 0 14px rgba(0,0,0,.35)}',
   'body.mn-ul #kmn .k-top .k-ic:hover{color:' + A2 + ';border-color:rgba(200,168,118,.7)}',
   'body.mn-ul #kmn .k-ttl i{font:300 13px ' + FF + ';letter-spacing:.04em}',
+  /* 05.12: на телефоне название этажа не заезжает под "‹ Встать ›" по центру */
+  'body.mn-ul #kmn.k-gear .k-ttl{max-width:calc(50vw - 205px)}',
+  /* 05.12: в окне заданий школы нет "главной" и общего списка модулей - этажи выбирают в лифте */
+  'body.mn-ul #win .kr-back [data-k="home"],body.mn-ul #win .kr-lvline span{display:none}',
+  /* 05.12: в окне задания школы кнопки "Понятно, дальше" и "Дальше: ..." были спрятаны (в городе их заменяла большая стрелка, в школе её нет) -
+     на телефоне материал нельзя было долистать и перейти к проверке. Возвращаем кнопки */
+  'body.mn-ul #t-kurs .kr-nav{display:flex!important;justify-content:center;margin-top:14px;position:sticky;bottom:10px;z-index:5}',
+  'body.mn-ul #t-kurs .kr-nav .kr-btn{box-shadow:0 0 0 6px rgba(10,11,28,.92),0 8px 22px rgba(0,0,0,.5)}',
+  'body.mn-ul:not(.sh-tvq) #t-kurs .kr{padding-bottom:22px}',
+  /* телефон лёжа: картинка карточки слева, текст справа - кнопка "дальше" видна без прокрутки */
+  '@media (orientation:landscape) and (max-height:520px){body.mn-ul #t-kurs .kr-cards{min-height:0}' +
+  'body.mn-ul #t-kurs .kr-cd:has(> :first-child:not(h4)){display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);column-gap:22px;align-items:center;text-align:left}' +
+  'body.mn-ul #t-kurs .kr-cd:has(> :first-child:not(h4))>:first-child{grid-column:1;grid-row:1 / span 4;max-height:50vh;width:100%}' +
+  'body.mn-ul #t-kurs .kr-cd:has(> :first-child:not(h4))>:not(:first-child){grid-column:2}' +
+  'body.mn-ul #t-kurs .kr-cd h4{margin:0 0 6px}body.mn-ul #t-kurs .kr-cd p{margin:0}body.mn-ul #t-kurs .kr-nav{margin-top:8px}}',
+  'body.mn-ul #t-kurs .kr-end .acts>[data-k="step"]{display:inline-flex!important}',
   /* ---------- подсказки комнат без плашек ---------- */
   'body.mn-ul #kmn .k-ttl{pointer-events:none}',
   'body.mn-ul #kmn .k-card{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 0 4px;text-align:right;color:#f1ede6;text-shadow:' + SH + ';font:' + F + '}',
