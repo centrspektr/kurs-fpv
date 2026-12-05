@@ -856,12 +856,15 @@ function make(cfg) {
     if (sp.e && cfg.window !== false) shaft('e', -1 - ww / 2, -1 + ww / 2, H - .5, 2.8, .5);
     if (!Ix.length) return;
     var sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(P, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); sg.setAttribute('color', new T.Float32BufferAttribute(Cc, 3)); sg.setIndex(Ix);
+    var shK = 1;
     var sm = new T.Mesh(sg, new T.MeshBasicMaterial({ map: t, vertexColors: true, transparent: true, opacity: cfg.shaftK != null ? cfg.shaftK : .2, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
     var dg = new T.BufferGeometry(); dg.setAttribute('position', new T.Float32BufferAttribute(DP, 3));
     var dm = new T.Points(dg, new T.PointsMaterial({ map: t, color: colS.clone().lerp(new T.Color('#ffffff'), .6), size: .045, sizeAttenuation: true, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
     RICH = new T.Group(); RICH.add(sm); RICH.add(dm); RICH.traverse(function (m) { m.userData.noMerge = true; m.userData.noMirror = true; m.userData.noShadow = true; m.frustumCulled = false; m.raycast = function () {}; }); sm.renderOrder = 3; dm.renderOrder = 4;
     RICH.visible = AV.rung().t > 0; FLOOR.parent.add(RICH);
-    TICK.push(function (tt) { if (!RICH.visible) return; dm.position.y = Math.sin(tt * .23) * .12; dm.position.x = Math.sin(tt * .11) * .1; dm.position.z = Math.cos(tt * .09) * .1; sm.material.opacity = (cfg.shaftK != null ? cfg.shaftK : .2) * (.9 + .1 * Math.sin(tt * .5)); }); }
+    TICK.push(function (tt) { if (!RICH.visible) return; dm.position.y = Math.sin(tt * .23) * .12; dm.position.x = Math.sin(tt * .11) * .1; dm.position.z = Math.cos(tt * .09) * .1; /* 05.12: в кресле лучи гасим - они ложились поверх экрана ТВ, урок и тест выглядели блёкло; встал - лучи возвращаются */
+      shK += ((SIT ? 0 : 1) - shK) * .06; sm.visible = shK > .02; dm.visible = sm.visible; dm.material.opacity = .55 * shK;
+      sm.material.opacity = (cfg.shaftK != null ? cfg.shaftK : .2) * (.9 + .1 * Math.sin(tt * .5)) * shK; }); }
   function finish() { if (FIN || !GX) { FIN = true; return; } FIN = true; floorBake(); adoptG(); try { GX.bakeEnv(0, 1.6, 0); } catch (e) {} }
   function noMerge(o) { if (o) (o.userData || (o.userData = {})).noMerge = true; }
   function skleit() { if (MERGED || !window.SKLEYKA) return; MERGED = true;
