@@ -10,14 +10,21 @@
 var VAR = ((/[?&]okno=([ABV])/.exec(location.search) || [])[1]) || 'A';
 var PI = Math.PI;
 
-var PAL = {
+var PALS = {
   A: { sky: ['#03020c', '#0a0626', '#1d0f4a', '#3b1670', '#6a2a8c'], gal: ['#fff3e0', '#ffb3f0', '#8fd0ff'], neb: ['#ff4fd8', '#5a7dff', '#22e0ff'], haze: '#ff5fc8', city: ['#7cf3ff', '#ff7ad9', '#ffd36e', '#b7a4ff'],
        planet: null, chair: ['#16161c', '#ff7ce0'], spk: '#141418', eng: '#7cf3ff', clouds: 0 },
   B: { sky: ['#040318', '#1a0f45', '#5a2378', '#d4537a', '#ffb066'], gal: ['#fff7ea', '#ffd0a8', '#b0c8ff'], neb: ['#ff8a5c', '#a24cff', '#ff4f8b'], haze: '#ffb46b', city: ['#ffd36e', '#ff9f5a', '#ff7ad9', '#ffe9b0'],
        planet: { x: .58, y: .58, r: .10, c1: '#ffcf9a', c2: '#a0466e', ring: '#ffe2c0' }, chair: ['#e9e1d4', '#c8a27a'], spk: '#2b2118', eng: '#ffb46b', clouds: 0 },
   V: { sky: ['#000006', '#03031a', '#0b0a34', '#16135a', '#262a7a'], gal: ['#ffffff', '#c9b8ff', '#7cf3ff'], neb: ['#7c5cff', '#22c6ff', '#ff4fd8'], haze: '#7cb8ff', city: ['#7cf3ff', '#ffe9b0', '#9dff7c', '#b7a4ff'],
-       planet: { x: .37, y: .52, r: .045, c1: '#cfe8ff', c2: '#3a4a9a', ring: null }, chair: ['#f2f4f8', '#7cf3ff'], spk: '#e9ecf2', eng: '#9dff7c', clouds: 1 }
-}[VAR];
+       planet: { x: .37, y: .52, r: .045, c1: '#cfe8ff', c2: '#3a4a9a', ring: null }, chair: ['#f2f4f8', '#7cf3ff'], spk: '#e9ecf2', eng: '#9dff7c', clouds: 1 },
+  /* 05.12 (Лётная школа): у каждого этажа свой вид за окном. G - бирюзовый рассвет над облаками, D - красная планета на закате, E - ясное утро с луной */
+  G: { sky: ['#010a12', '#04202e', '#0b4552', '#1f7f7c', '#ffd9a0'], gal: ['#f4fff8', '#a8ffe0', '#8fd0ff'], neb: ['#22e0b0', '#3a9dff', '#9dff7c'], haze: '#7fe0c8', city: ['#5fe0c0', '#9dff7c', '#ffe9b0', '#7cf3ff'],
+       planet: null, chair: ['#172024', '#5fe0c0'], spk: '#141c1c', eng: '#5fe0c0', clouds: 1 },
+  D: { sky: ['#070104', '#220811', '#52121c', '#9c2e1c', '#ff7a3a'], gal: ['#fff1e0', '#ffb890', '#ff8a8a'], neb: ['#ff5a3a', '#c0306a', '#ffb046'], haze: '#ff7a3a', city: ['#ffb46b', '#ff6a4a', '#ffe9b0', '#ff7ad9'],
+       planet: { x: .30, y: .50, r: .15, c1: '#ffb080', c2: '#6e2016', ring: null }, chair: ['#1c1412', '#ff8a4a'], spk: '#20140f', eng: '#ffb46b', clouds: 0 },
+  E: { sky: ['#06123a', '#143478', '#2f6cc4', '#74b0ea', '#dff2ff'], gal: ['#ffffff', '#d8ecff', '#bfe0ff'], neb: ['#7cc8ff', '#b8d8ff', '#ffffff'], haze: '#ffffff', city: ['#7cf3ff', '#ffffff', '#ffe9b0', '#9ad0ff'],
+       planet: { x: .64, y: .30, r: .05, c1: '#ffffff', c2: '#9ab8e0', ring: null }, chair: ['#f2f4f8', '#3a8aff'], spk: '#e9ecf2', eng: '#7cf3ff', clouds: 1 }
+}, PAL = PALS[VAR], VAR0 = VAR, SKIN = null;
 
 function rnd0(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
@@ -199,6 +206,9 @@ function make(X) {
   GX.add(ch); X.block(SEAT.x, SEAT.z, .45, .45, 0); X.ring(SEAT.x, SEAT.z, .95, PAL.chair[1]);
   X.CLICK.push({ o: ch, kind: 'seat', at: [SEAT.x + .9, SEAT.z + .8], look: [SEAT.x, 1.0, SEAT.z] });
 
+  /* 05.12: комната строится один раз, а этажей шесть - вид за окном перекрашиваем при входе на этаж (небо, полоска под окном) */
+  SKIN = function (v) { v = v && PALS[v] ? v : VAR0; if (v === VAR) return; VAR = v; PAL = PALS[v];
+    try { var n = skyCanvas(sc.width, sc.height); sc.getContext('2d').drawImage(n, 0, 0); st.needsUpdate = true; cap.material.color.set(PAL.sky[0]); led.material.color.set(PAL.eng).multiplyScalar(1.6); } catch (e) {} };
   var LOOK = new T.Vector3(mo ? mo.g.position.x : 0, mo ? mo.g.position.y - .15 : 2.2, mo ? mo.g.position.z : NZ);
   return { seat: SEAT, look: function () { return LOOK; },
     /* куда смотреть сидя: на главный корабль, пока он за окном и не дальше 65 градусов от экрана */
@@ -211,12 +221,14 @@ var MW = 5.6, MH = 3.15;
 window.KOMNATA_OKNO.m2 = {
   /* перестановка в зале под окно: монитор отходит от стены на подставку, стенды 4 и 5 - в стороны, диван убираем (вместо него кресло) */
   pre: function (cfg) { var W = cfg.size[0], D = cfg.size[1], H = cfg.size[2];
+    var v = window.SHKOLA_VID; VAR = v && PALS[v] ? v : VAR0; PAL = PALS[VAR];   /* 05.12: вид за окном задаёт этаж школы (shkola.js) */
     cfg.okno = { n: [[-W / 2 + .3, W / 2 - .3, H - .35]] };
     if (cfg.monitor) { cfg.monitor.x = 0; cfg.monitor.y = 2.25; cfg.monitor.z = -D / 2 + 1.1; cfg.monitor.w = MW; cfg.monitor.h = MH; }
     (cfg.stands || []).forEach(function (s) { if (s.task === 'm2_radio') s.x = -8.6; if (s.task === 'm2_fly') s.x = 8.9; });
     cfg.decor = (cfg.decor || []).filter(function (d) { return d.t !== 'sofa'; });
     cfg.look = [0, 2.4, -D / 2];
   },
+  skin: function () { if (SKIN) SKIN(window.SHKOLA_VID); },
   build: function (X) { X.monW = MW; X.monH = MH; this.sit = X.sit; this.busy = X.anim; this.view = function (a, b) { X.view(new X.T.Vector3(a[0], a[1], a[2]), new X.T.Vector3(b[0], b[1], b[2])); }; return make(X); }   /* sit - для проверок: KOMNATA_OKNO.m2.sit() */
 };
 })();
