@@ -95,6 +95,7 @@ css.textContent = [
 '#shInC{display:block;width:100%;box-sizing:border-box;border:2px solid #2e355e;border-radius:12px;background:#0a0d20;color:#fff;font:800 24px ShU,Unbounded,sans-serif;letter-spacing:.18em;text-align:center;padding:10px;text-transform:uppercase;outline:none}#shInC:focus{border-color:#7cf3ff}',
 '#shInE{min-height:18px;color:#ff8ea0;font:600 13.5px ShM;margin-top:6px}#shIn .rw{display:flex;gap:8px}#shIn .rw .shBtn{margin-top:6px;padding:12px}',
 '@media (max-height:430px){#shIn{align-items:flex-start}#shIn .bx{padding:10px 14px}#shIn p{font-size:13.5px;margin-bottom:6px}#shInC{font-size:20px;padding:7px}}',
+'#shPrB{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:14;min-height:44px;padding:0 6px;border:0;background:none;color:#f1ede6;font:300 13px MnU,Unbounded,ShM,system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}#shPrB.on{opacity:1;pointer-events:auto}#shPrB::after{content:"";position:absolute;left:6px;right:6px;bottom:9px;height:1px;background:var(--c,#c8a876);opacity:.8}#shPrB:hover{color:#fff}',
 '#shPr{margin:10px 0 2px}#shPr button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--c,#7cf3ff);border-radius:14px;padding:11px 14px;background:#121733;color:#e8ecff;font:700 15px ShM;cursor:pointer}#shPr small{display:block;font:600 12.5px ShM;color:#a7acd2;margin-top:2px}#shPr b{font-size:22px}',
 '@media (min-width:620px){body.sh-holl #shFls{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}',
 '@media (max-height:430px){body.sh-holl .shFl{padding:7px 12px;margin-bottom:7px}body.sh-holl .shFl .n{width:38px;height:38px;font-size:16px}body.sh-holl #shLift .sub{font-size:16px;margin-bottom:8px}}'
@@ -397,6 +398,15 @@ window.KURS_KOMNATA_OUT = function () { roomShut = Date.now(); D.body.classList.
 var PRAC = false;
 function floorWin(i) { var m = MODS[i]; openWin(null, 'Задания этажа ' + m.n, m.id); var r = roomOf(m), top = D.querySelector('#wpane .wtop');
   if (r && r.type === 'i' && ROOM && DIRECT && top) { var d = el('div', null, '<button type="button"><b>🚪</b><span>Комната практики: ' + esc(r.name) + '<small>Те же задания, но в комнате от первого лица</small></span></button>'); d.id = 'shPr'; d.style.setProperty('--c', col(i)); top.parentNode.insertBefore(d, top.nextSibling); d.firstChild.onclick = function () { practice(i); }; } }
+/* 05.12 (Alexandr: "куда делись остальные локации"): вход в комнату практики этажа (Аккумуляторная, Гоночный клуб) был только внутри окна заданий.
+   Теперь в комнате урока слева под стрелкой "назад" всегда видна надпись-кнопка с названием комнаты. */
+var prB = null;
+function pracBtn() { if (!UL) return; var i = FL ? FL.i : -1, m = i >= 0 ? MODS[i] : null, r = m && ROOM && DIRECT ? roomOf(m) : null, B = D.body.classList,
+    show = !!(r && r.type === 'i' && B.contains('kmn-on') && !B.contains('sh-holl') && !B.contains('sh-hide') && !B.contains('sh-rd') && !B.contains('mn-open') && !(window.KURS_ZAGRUZKA && KURS_ZAGRUZKA.on));
+  if (!prB) { if (!show) return; prB = el('button', null, ''); prB.id = 'shPrB'; prB.type = 'button'; D.body.appendChild(prB); prB.onclick = function () { var k = +prB.dataset.i; if (ROOM && DIRECT && FL && FL.i === k) practice(k); }; }
+  if (show) { var tx = 'Практика: ' + r.name + ' ›'; if (prB.textContent !== tx) prB.textContent = tx; prB.dataset.i = i; prB.style.setProperty('--c', col(i)); }
+  prB.classList.toggle('on', show); }
+setInterval(pracBtn, 300);
 function practice(i) { if (!ROOM || !DIRECT || !window.KURS_KOMNATA) return; var pr0 = $('shPr'); if (pr0) pr0.remove(); win.classList.remove('on'); D.body.classList.remove('sh-hide'); winTid = null;
   var r = ROOM; ROOM = null; try { r.close(); } catch (e) {} PRAC = true; D.body.classList.add('sh-room'); KURS_KOMNATA.open(MODS[i].id); }
 
@@ -404,6 +414,9 @@ function practice(i) { if (!ROOM || !DIRECT || !window.KURS_KOMNATA) return; var
 var ROOM = null;
 function roomOn() { return !!ROOM || HALLON || !!(window.KURS_KOMNATA && KURS_KOMNATA.on); }
 function enterRoom(i, tv) { var m = MODS[i], r = tv ? { type: 'k' } : roomOf(m); if (!r) return; D.body.classList.add('sh-room');
+  /* 05.12 (Alexandr: "любой этаж - одна и та же локация"): у каждого этажа свой вид за окном и свои цвета кресла и колонок (teoriya-okno.js). ?vid=0 - как было */
+  window.SHKOLA_VID = UL && tv && !/[?&]vid=0\b/.test(location.search) ? ({ m1: 'E', m2: 'A', m3: 'G', m4: 'V', m5: 'D', m6: 'B' })[m.id] : null;
+  try { var okn = window.KOMNATA_OKNO && KOMNATA_OKNO.m2; if (UL && tv && okn && okn.skin) okn.skin(); } catch (e) {}
   if (r.type === 'k') { ROOM = tv ? KURS_KOMNATY.m2 : KURS_KOMNATY[m.id];
     ROOM.open({ mid: m.id, color: col(i), name: m.n + '. ' + m.t, state: function (tid) { return I.task(tid); },
       task: function (tid) { if (I.task(tid) === 'lock') return false; openWin(tid); return true; },
