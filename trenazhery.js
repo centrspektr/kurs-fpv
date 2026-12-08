@@ -39,6 +39,10 @@ document.head.appendChild(css);
 function close() {
   if (!ov) return; clearInterval(poll); poll = 0;
   try { var w = ov.querySelector('iframe').contentWindow; if (w.GOLOS) w.GOLOS.stop(); } catch (e) {}
+  /* 08.12: тренажёр закрыт - сразу отдаём его видеопамять (3D-сцена тренажёра большая) */
+  try { [].forEach.call(ov.querySelector('iframe').contentWindow.document.querySelectorAll('canvas'), function (c) { var g = null;
+    try { g = c.getContext('webgl2'); } catch (e) {} if (!g) try { g = c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) {}
+    var x = g && g.getExtension && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }); } catch (e) {}
   ov.remove(); ov = null; onDone = null; document.documentElement.style.overflow = '';
   var oc = onClose; onClose = null; if (oc) try { oc(fired); } catch (e) {}
   if (window.GOLOS && window.GOLOS.stop) try { window.GOLOS.stop(); } catch (e) {}

@@ -67,11 +67,14 @@ function hook(w) {
   try {
     var P = w.HTMLMediaElement && w.HTMLMediaElement.prototype; if (!P || P.__muz) return;
     var orig = P.play; P.__muz = 1;
-    P.play = function () { if (media.indexOf(this) < 0) { media.push(this); if (media.length > 40) media.shift(); } return orig.apply(this, arguments); };
+    P.play = function () { if (media.indexOf(this) < 0) { prune(); media.push(this); if (media.length > 40) media.shift(); } return orig.apply(this, arguments); };
   } catch (e) {}
 }
 function frames(w, out) { try { for (var i = 0; i < w.frames.length; i++) { var f = w.frames[i]; f.document; out.push(f); frames(f, out); } } catch (e) {} return out; }
+function prune() { for (var k = media.length - 1; k >= 0; k--) { try { if (!media[k].ownerDocument || !media[k].ownerDocument.defaultView) media.splice(k, 1); } catch (e) { media.splice(k, 1); } } }
 function voiceOn() {
+  /* 08.12: звуки закрытых комнат и тренажёров (их iframe уже убран) забываем - иначе они держали в памяти всю закрытую комнату */
+  prune();
   for (var i = 0; i < media.length; i++) { var a = media[i]; if (!a.paused && !a.ended && !a.muted && a.volume > 0 && !a.error && a.readyState > 1) return true;   /* файла нет (404) - не голос */ }
   try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch (e) {}
   return false;

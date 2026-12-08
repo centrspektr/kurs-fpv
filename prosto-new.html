@@ -48,6 +48,9 @@
   #toast{position:fixed; bottom:20px; left:50%; transform:translate(-50%,20px); background:var(--panel2); border:1px solid var(--line); color:var(--text);
     padding:10px 18px; border-radius:10px; font-size:14px; opacity:0; transition:.25s; pointer-events:none; z-index:99; max-width:90vw;}
   #toast.show{opacity:1; transform:translate(-50%,0);} #toast.bad{border-color:var(--bad);} #toast.ok{border-color:var(--ok);}
+/* 08.12 (проверка на компьютере): таблица педагога "ученики x модули" на широком экране не помещалась (видно 3 модуля из 6, остальное прокруткой вбок).
+   Пока открыта таблица, страница шире - все 6 модулей видны сразу. На узком экране как было. */
+@media (min-width:1180px){ body:has(.co-gw){max-width:1480px} .kr:has(.co-gw){max-width:none} }
 </style>
 </head>
 <body>
