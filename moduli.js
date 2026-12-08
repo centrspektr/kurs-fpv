@@ -601,7 +601,11 @@ function modView(id) {
   mount(h); bars();
 }
 const ROADALL = {};
-const coachWait = tid => { const L = K.lib[tid], t = S.t[tid]; return !!t && L.steps.some((st, i) => st.s === 'coach' && t.s[i] && t.s[i].ok && !t.s[i].acc); };
+/* 08.12.2026: гость (без кода ученика) задание "с тренером" отмечает сам (x.self) - иначе этаж у него не закрыть.
+   Отметка гостя не равна "тренер принял": после входа по коду такое задание снова ждёт проверки тренера. */
+const gost = () => !isCoach() && !meK();
+const accd = x => !!(x && (x.acc || (x.self && gost())));
+const coachWait = tid => { const L = K.lib[tid], t = S.t[tid]; return !!t && L.steps.some((st, i) => st.s === 'coach' && t.s[i] && t.s[i].ok && !accd(t.s[i])); };
 const waitingCoach = m => m.tasks.some(coachWait);
 
 function taskView(tid, step) {
@@ -654,7 +658,7 @@ function summary(tid, stg) {
   const rows = L.steps.map((st, i) => { const x = t.s[i] || {};
     const res = x.best != null ? Math.round(x.best * 100) + '%' + (x.att > 1 ? ' · ' + x.att + ' попыт.' : '') : x.ok ? '✓' : '-';
     const extra = x.viaX ? ' · 🔁 доп. задание' : '';
-    const cw = st.s === 'coach' && x.ok ? (x.acc ? ' · ✓ тренер принял' : ' · ⏳ ждёт тренера') : '';
+    const cw = st.s === 'coach' && x.ok ? (x.acc ? ' · ✓ тренер принял' : accd(x) ? ' · ✓ отмечено' : ' · ⏳ ждёт тренера') : '';
     const fl = (st.s === 'fly' || st.s === 'rec') && x.v ? ' · ' + E(x.v) : '';
     const lvT = x.lv ? ' · ' + lvInfo(x.lv).e : '';
     return `<li><span>${i + 1}. ${E(stepName(st))}</span><span>${x.date ? E(x.date) + ' · ' : ''}${res}${lvT}${extra}${cw}${fl}</span></li>`; }).join('');
@@ -820,6 +824,16 @@ function flyStep(tid, i, st, stg) {
 /* ---------- задание с тренером ---------- */
 function coachStep(tid, i, st, stg) {
   const x = stepSt(tid, i);
+  if (x.ok && !x.acc && accd(x)) {   /* гость отметил сам */
+    stg.innerHTML = `<div class="kr-done">✓ Отмечено.</div><p class="mut" style="margin-top:10px">Войдёшь по коду - это задание проверит тренер на занятии.</p><div class="kr-end"><div class="acts">${nextBtn(tid, i)}</div></div>`;
+    return;
+  }
+  if (!x.ok && gost()) {
+    const p = String(st.p || '').replace(/\s*Тренер принимает\.?\s*$/, '');
+    stg.innerHTML = `<div class="kr-sec">${E(/тренер/i.test(st.h) ? 'Задание на занятии' : st.h)}</div><p style="font-size:15px;margin-bottom:12px">✋ ${E(p)}</p><p class="mut" style="margin-bottom:12px">Это задание делают на занятии с тренером. Ты зашёл без кода, поэтому отметь его сам и иди дальше. С кодом ученика его проверит тренер.</p><form class="kr-in"><button class="kr-btn pri">✓ Понятно, дальше</button></form>`;
+    $('form', stg).onsubmit = e => { e.preventDefault(); stepOk(tid, i, { self: today() }); snd('ok'); coachStep(tid, i, st, stg); };
+    return;
+  }
   if (x.ok) {
     stg.innerHTML = `${x.acc ? '<div class="kr-done">✓ Тренер принял задание.</div>' : `<div class="kr-wait">⏳ Отправлено ${E(x.date)}. Тренер проверит на занятии.</div>`}${x.c ? `<p class="mut" style="margin-top:10px">Твой комментарий: ${E(x.c)}</p>` : ''}
       <div class="kr-end"><div class="acts">${nextBtn(tid, i)}</div></div>`;
