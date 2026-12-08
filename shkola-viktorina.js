@@ -52,7 +52,7 @@ css.textContent =
   'body.sh-tvq .kr-end p,body.sh-tvq .kr-end details{font:300 calc(var(--fs) * .7)/1.45 ' + F + '}body.sh-tvq .kr-end>div:first-child[style*="font-size"]{display:none}' +
   'body.sh-tvq .kr-x{background:none;border:0;padding:0}body.sh-tvq .kr-err{text-align:left;max-height:calc(var(--th) * .3);overflow:auto}' +
   'body.sh-tvq .tvq-col{display:flex!important;flex-direction:column;flex:1 0 auto;padding:0!important;margin:0 auto!important;width:100%;min-height:0!important}' +
-  'body.sh-tvq #kmn .k-up,body.sh-tvq #kmn .k-st{opacity:0!important;pointer-events:none!important}' +
+  'body.sh-tvq #kmn .k-up,body.sh-tvq #kmn .k-st,body.sh-tvq #ntS{opacity:0!important;pointer-events:none!important}' +
   'body.sh-tvq .kr-q:has(.kr-why) .kq-pic{display:none}body.sh-tvq .kr-btn:focus,body.sh-tvq .kr-btn:focus-visible{outline:0!important;box-shadow:none!important}body.sh-tvq .kr-btn:focus-visible::after{opacity:1;height:2px}' +
   '@keyframes tvqIn{from{opacity:0;transform:translateY(6px)}}' +
   '@media (prefers-reduced-motion:reduce){body.sh-tvq .kr-q .qa button,body.sh-tvq .kg-opts .kr-opt{animation:none}}';

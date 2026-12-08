@@ -96,6 +96,8 @@ css.textContent = [
   /* ---------- подсказки комнат без плашек ---------- */
   'body.mn-ul #kmn .k-ttl{pointer-events:none}',
   'body.mn-ul #kmn .k-card{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 0 4px;text-align:right;color:#f1ede6;text-shadow:' + SH + ';font:' + F + '}',
+  /* 08.12 (проверка на компьютере): на светлой стене холла белый тонкий текст подсказки ("Вызови лифт") не читался - под текстом мягкая тень-подложка, уходящая влево */
+  'body.mn-ul #kmn .k-card{background:linear-gradient(270deg,rgba(6,7,12,.6),rgba(6,7,12,.46) 62%,rgba(6,7,12,0));padding:10px 12px 6px 44px;margin-right:-12px}',
   'body.mn-ul #kmn .k-card::before{content:"";display:block;height:1px;margin:0 0 9px;background:' + LINE + ';transform-origin:100% 50%;transform:scaleX(0);transition:transform .55s ' + E + '}',
   'body.mn-ul #kmn .k-card.on::before{transform:scaleX(1)}',
   'body.mn-ul #kmn .k-card small{color:' + A2 + ';font:300 9.5px ' + FF + ';letter-spacing:.24em}',
