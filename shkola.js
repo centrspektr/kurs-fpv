@@ -284,11 +284,13 @@ function loginOpen() { var C = window.KURSY || {}; if (!inEl) { inEl = el('div',
     go.onclick = function () { var code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length < 5) { $('shInE').textContent = 'Код - 6 букв и цифр'; return; }
       if (!C.api || !window.fetch) { $('shInE').textContent = 'Вход сейчас недоступен'; return; }
       go.disabled = true; go.textContent = 'Проверяю...'; $('shInE').textContent = '';
-      fetch(C.api, { method: 'POST', body: JSON.stringify({ op: 'sjoin', code: code, club: C.club }) }).then(function (r) { return r.json(); }).then(function (j) {
+      /* 08.12: сервер может молчать (плохая связь) - раньше кнопка навсегда оставалась "Проверяю...". Ждём 12 секунд и говорим, что связи нет */
+      var ac = window.AbortController ? new AbortController() : null, tmo = setTimeout(function () { if (ac) ac.abort(); }, 12000);
+      fetch(C.api, { method: 'POST', body: JSON.stringify({ op: 'sjoin', code: code, club: C.club }), signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(tmo); return r.json(); }).then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || 'Код не подошёл');
         try { localStorage.setItem(C.meKey, JSON.stringify({ status: 'принят', code: j.code, first: j.first, cls: j.cls, selo: j.selo || '', seloName: j.seloName || '' })); } catch (e) { throw new Error('Не удалось сохранить вход на этом устройстве'); }
         location.reload();
-      }).catch(function (e) { go.disabled = false; go.textContent = 'Войти'; $('shInE').textContent = /fetch|network|load/i.test(e.message) ? 'Нет связи с сервером, попробуй позже' : e.message; }); }; }
+      }).catch(function (e) { go.disabled = false; go.textContent = 'Войти'; clearTimeout(tmo); $('shInE').textContent = (e && e.name === 'AbortError') || /fetch|network|load|abort|json/i.test(e.message) ? 'Нет связи с сервером, попробуй позже. Без кода тоже можно учиться - прогресс сохранится на этом устройстве.' : e.message; }); }; }
   inEl.classList.add('on'); if (HALLON && hk().hold) hk().hold(true); try { if (D.pointerLockElement) D.exitPointerLock(); } catch (e) {} }
 function loginShut() { if (!inEl) return; inEl.classList.remove('on'); var a = D.activeElement; if (a && a.blur) a.blur(); if (HALLON && hk().hold) hk().hold(false); }
 function openHall(opt) { MODE = 'hall'; FL = null; HALLON = true; lift.classList.remove('on'); tap.style.display = 'none'; D.body.classList.add('sh-room', 'sh-holl');

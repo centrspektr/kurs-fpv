@@ -80,7 +80,7 @@ css.textContent = [
   /* 05.12: на телефоне название этажа не заезжает под "‹ Встать ›" по центру */
   'body.mn-ul #kmn.k-gear .k-ttl{max-width:calc(50vw - 205px)}',
   /* 05.12: в окне заданий школы нет "главной" и общего списка модулей - этажи выбирают в лифте */
-  'body.mn-ul #win .kr-back [data-k="home"],body.mn-ul #win .kr-lvline span{display:none}',
+  'body.mn-ul #win .kr-back [data-k="home"],body.mn-ul #win .kr-lvline>span:not(.kr-lv){display:none}',
   /* 05.12: в окне задания школы кнопки "Понятно, дальше" и "Дальше: ..." были спрятаны (в городе их заменяла большая стрелка, в школе её нет) -
      на телефоне материал нельзя было долистать и перейти к проверке. Возвращаем кнопки */
   'body.mn-ul #t-kurs .kr-nav{display:flex!important;justify-content:center;margin-top:14px;position:sticky;bottom:10px;z-index:5}',

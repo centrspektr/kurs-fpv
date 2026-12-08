@@ -232,10 +232,11 @@ function drawPlan() { var c = planTex.userData.x, w = 1024, h = 640, kx = (w - 8
   planTex.needsUpdate = true; }
 var planAcc = 0; R.frame(function (dt) { planAcc += dt; if (planAcc > .5 && (curReg === 'L')) { planAcc = 0; drawPlan(); } });
 /* выход в город: такая же дверь, зелёная; за ней - летающий город */
+var SHK_EX = false; try { SHK_EX = parent !== window && !!parent.KMN_UL; } catch (e) {}   /* 08.12: в Лётной школе города нет - дверь ведёт к лифту */
 var GRN = '#7dffb0', EDW = 1.6;
-var door = G.door({ x: LX / 2, z: D + HT, axis: 'x', w: EDW, h: DH, th: TH, no: '➜', title: 'ВЫХОД В ГОРОД', sub: 'на карту курса', face: -1, color: GRN, auto: false });
+var door = G.door({ x: LX / 2, z: D + HT, axis: 'x', w: EDW, h: DH, th: TH, no: '➜', title: SHK_EX ? 'ВЫХОД К ЛИФТУ' : 'ВЫХОД В ГОРОД', sub: SHK_EX ? 'в холл школы' : 'на карту курса', face: -1, color: GRN, auto: false });
 R.frame(function () { var p = R.camera.position; door.userData.setOpen(curReg === 'L' && Math.abs(p.x - LX / 2) < 1.8 && p.z > D - 3.2 ? 1 : 0); });
-var exitIt = R.item({ obj: door, name: 'Выход в город', sub: 'Вернуться на карту курса.', at: [LX / 2, D - 1.2], look: [LX / 2, 1.5, D], tagY: 3.0, act: exitRoom }); exitIt.reg = 'L'; exitIt.noTag = true; exitIt.at3 = [LX / 2, 0, D];   /* над дверью своя табличка */
+var exitIt = R.item({ obj: door, name: SHK_EX ? 'Выход к лифту' : 'Выход в город', sub: SHK_EX ? 'Вернуться в холл школы.' : 'Вернуться на карту курса.', at: [LX / 2, D - 1.2], look: [LX / 2, 1.5, D], tagY: 3.0, act: exitRoom }); exitIt.reg = 'L'; exitIt.noTag = true; exitIt.at3 = [LX / 2, 0, D];   /* над дверью своя табличка */
 /* скамья и шкафчик в холле */
 box(2.2, .08, .5, std('#8a6a48', .6), 1.0, .45, 12.5).rotation.y = Math.PI / 2; box(.5, .42, .1, std('#3a3f4c', .5, .6), .6, .21, 11.6); box(.5, .42, .1, std('#3a3f4c', .5, .6), .6, .21, 13.4);
 R.block(.3, 11.3, 1.3, 13.7);

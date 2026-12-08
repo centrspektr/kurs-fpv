@@ -20,10 +20,14 @@ function open(mid, ready) {
   try { history.pushState({ komnata: mid }, ''); } catch (e) {}
   return true;
 }
+/* 08.12: комната закрылась - сразу отдаём её видеопамять (иначе браузер держит фактуры и модели комнаты, пока сам не соберётся убрать) */
+function free(o) { try { var d = o.querySelector('iframe').contentWindow.document; [].forEach.call(d.querySelectorAll('canvas'), function (c) { var g = null;
+  try { g = c.getContext('webgl2'); } catch (e) {} if (!g) try { g = c.getContext('webgl') || c.getContext('experimental-webgl'); } catch (e) {}
+  var x = g && g.getExtension && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }); } catch (e) {} }
 function close(silent) { if (!ov) return; var o = ov, m = cur; ov = null; cur = null;
   if (!silent && window.KURS_KOMNATA_OUT) try { KURS_KOMNATA_OUT(m); } catch (e) {}
   try { var w = o.querySelector('iframe').contentWindow; if (w.GOLOS) w.GOLOS.stop(); } catch (e) {}
-  o.classList.remove('on'); setTimeout(function () { o.remove(); }, silent ? 0 : 500);
+  o.classList.remove('on'); setTimeout(function () { free(o); o.remove(); }, silent ? 0 : 500);
   if (window.GOLOS && GOLOS.stop) try { GOLOS.stop(); } catch (e) {} }
 /* "назад": сначала закрывается окно задания (если открыто), потом комната */
 addEventListener('popstate', function () { if (!ov) return; var w = document.getElementById('win'); if (w && w.classList.contains('on')) { try { history.pushState({ komnata: cur }, ''); } catch (e) {} var x = document.getElementById('winX'); if (x) x.click(); return; } close(); });

@@ -452,7 +452,7 @@ function make(cfg) {
   /* ---------- оверлей ---------- */
   function buildUI() {
     root = document.createElement('div'); root.id = 'kmn'; root.style.setProperty('--kc', MC); root.style.setProperty('--kr', MCr);
-    root.innerHTML = '<div class="k-top"><button class="k-ic" data-k="exit" title="В город" aria-label="В город">←</button><div class="k-ttl"><small></small><b></b></div><div class="k-st"></div><button class="k-ic" data-k="help" title="Управление" aria-label="Управление">?</button><button class="k-ic" data-k="snd" title="Голос"></button><input class="k-vol" type="range" min="0" max="100" step="5" title="Громкость" aria-label="Громкость"></div>' +
+    root.innerHTML = '<div class="k-top"><button class="k-ic" data-k="exit" title="' + (UL ? 'К лифту' : 'В город') + '" aria-label="' + (UL ? 'К лифту' : 'В город') + '">←</button><div class="k-ttl"><small></small><b></b></div><div class="k-st"></div><button class="k-ic" data-k="help" title="Управление" aria-label="Управление">?</button><button class="k-ic" data-k="snd" title="Голос"></button><input class="k-vol" type="range" min="0" max="100" step="5" title="Громкость" aria-label="Громкость"></div>' +
       '<div class="k-hello"><small></small><b></b><span></span></div><div class="k-hint"></div><div class="k-card"><small></small><h3></h3><p></p><div class="k-acts"></div></div><div class="k-toast"></div><div class="k-fade"></div>';
     document.body.appendChild(root);
     ['top', 'hello', 'hint', 'card', 'toast', 'fade', 'st'].forEach(function (k) { ui[k] = root.querySelector('.k-' + k); });

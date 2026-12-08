@@ -171,3 +171,9 @@ function etazh(o) { var R = o.R, H = o.H, Pt = o.Pt, RY = o.RY, P = window.PREDM
 function golos(t, soft) { try { var G = window.GOLOS; if (!G || !G.on || !G.say) return; if (soft && (G.au || G.zt)) return; G.say(t); } catch (e) {} }
 window.PREDMETY = { model: model, golos: golos, proxy: proxy, beacon: beacon, spisok: spisok, ruki: ruki, anim: anim, load: load, save: save, shkaf: shkaf, etazh: etazh };
 })();
+
+/* 08.12 (проверка на компьютере): на широком экране подсказка управления ("W A S D - идти...") стоит по центру сверху и доходит до левого края -
+   список "Задания с предметами" наезжал на неё. С мышью и шириной от 900 точек список стоит ниже подсказки. Телефонная раскладка не меняется. */
+(function () { var st = document.createElement('style'); st.id = 'prd-css-pc';
+  st.textContent = '@media (min-width:900px) and (pointer:fine){html body .prd-list{top:calc(126px + env(safe-area-inset-top,0px))}}';
+  (document.head || document.documentElement).appendChild(st); })();

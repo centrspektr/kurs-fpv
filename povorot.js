@@ -41,6 +41,9 @@
       if (!w || w.__povorot) return; var p = w.performance; if (!p || !w.requestAnimationFrame) return;
       var oNow = p.now.bind(p), oRaf = w.requestAnimationFrame.bind(w), oCan = w.cancelAnimationFrame.bind(w);
       var R = { w: w, wait: [], ids: {}, n: 0, ac: [], media: [] };
+      /* 08.12: закрытые комнаты и тренажёры (iframe убран со страницы) из списка выбрасываем. Раньше список держал каждое такое окно вместе
+         со всей его 3D-сценой - после каждого захода в комнату практики память росла на 7-10 МБ и не возвращалась. */
+      wins = wins.filter(function (x) { try { return x.w === W || !x.w.closed; } catch (e) { return false; } });
       w.__povorot = R; wins.push(R);
       var base = lost();   /* пауза, накопленная до установки, этому окну не нужна */
       p.now = function () { return oNow() - (lost() - base); };
