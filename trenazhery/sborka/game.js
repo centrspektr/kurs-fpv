@@ -41,7 +41,14 @@ var VIEW = {
 
 /* ---------- цикл ---------- */
 var last = performance.now(), ticks = [];
-function loop(now) { var dt = Math.min(.05, (now - last) / 1000); last = now;
+/* 08.12: телефон. Тени пересчитываем не каждый кадр (каждый 2-й, пока детали движутся, и каждый 4-й в покое) - команд рисования меньше на четверть-треть.
+   Резкость сама шагает вниз (1.6 - 1.3 - 1.0), если кадр дольше 30 мс. ?rezk=0 в адресе - как было. */
+var TCH = matchMedia('(pointer:coarse)').matches && !/[?&]rezk=0\b/.test(location.search), shN = 0, fN = 0, fSum = 0, fSkip = 60;
+if (TCH) A.r.shadowMap.autoUpdate = false;
+function lite(raw) { if (++shN >= (tw.length ? 2 : 4)) { shN = 0; A.r.shadowMap.needsUpdate = true; }
+  if (raw > 400 || document.hidden) { fN = 0; fSum = 0; return; } if (fSkip > 0) { fSkip--; return; }
+  fSum += raw; if (++fN < 45) return; var avg = fSum / fN; fN = 0; fSum = 0; if (avg > 30 && DPR > 1) { DPR = Math.max(1, DPR - .3); fSkip = 30; resize(); } }
+function loop(now) { var raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (TCH) lite(raw);
   for (var i = tw.length - 1; i >= 0; i--) { var q = tw[i]; if (!q) continue; q.t += dt / q.d; var e = ease(Math.min(1, q.t)); q.fn(e, Math.min(1, q.t)); if (q.t >= 1) { var k = tw.indexOf(q); if (k >= 0) tw.splice(k, 1); if (q.done) q.done(); } }
   var t = now / 1000; A.G.position.y += Math.sin(t * 2) * .01; A.G.rotation.z = Math.sin(t * 1.3) * .05;
   for (i = 0; i < ticks.length; i++) ticks[i](dt, t);

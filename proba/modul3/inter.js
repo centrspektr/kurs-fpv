@@ -59,7 +59,11 @@ function create(o) {
     var t = new T.CanvasTexture(cv); if (srgb !== false) t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.userData = { x: c }; return t; }
   G.col = col; G.ctex = ctex;
   var TL = new T.TextureLoader();
-  function ltex(file, srgb) { var t = TL.load(TEX + file); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; return t; }
+  /* 08.12: одна и та же фактура раньше загружалась в видеопамять заново для каждой стены (штукатурка - до 7 раз по 1024x1024).
+     Теперь файл грузится один раз на комнату. На телефоне с памятью меньше 6 ГБ фактуры 1024 уменьшаем до 512: на маленьком экране разницы не видно, памяти в 4 раза меньше. ?tex=1 - полный размер. */
+  var LT = {}, TEXHALF = (function () { try { if (/[?&]tex=1\b/.test(location.search)) return false; return matchMedia('(pointer:coarse)').matches && (navigator.deviceMemory || 4) < 6; } catch (e) { return false; } })();
+  function texHalf(t) { var im = t.image; if (!im || !im.width || Math.max(im.width, im.height) <= 512) return; try { var c = document.createElement('canvas'); c.width = Math.max(1, im.width >> 1); c.height = Math.max(1, im.height >> 1); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } catch (e) {} }
+  function ltex(file, srgb) { var k = file + (srgb ? '|s' : ''); if (LT[k]) return LT[k]; var t = TL.load(TEX + file, TEXHALF ? texHalf : undefined); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; LT[k] = t; return t; }
   function pbr(name, tint, rough, metal) { var m = new T.MeshStandardMaterial({ map: ltex(name + '_diff.jpg', true), normalMap: ltex(name + '_nor.jpg'), roughnessMap: ltex(name + '_rough.jpg'),
     color: col(tint || '#fff'), roughness: rough == null ? 1 : rough, metalness: metal || 0 }); m.envMapIntensity = S.env; return m; }
   function std(c, r, m, o2) { var mt = new T.MeshStandardMaterial(Object.assign({ color: col(c), roughness: r == null ? .6 : r, metalness: m || 0 }, o2 || {})); mt.envMapIntensity = S.env; return mt; }
@@ -71,16 +75,17 @@ function create(o) {
   ren.shadowMap.enabled = Q !== 'low'; ren.shadowMap.type = T.PCFSoftShadowMap;
   sc.background = col(S.bg); sc.fog = S.fog ? new T.FogExp2(col(S.fog[0]), S.fog[1]) : null;
   var pm = new T.PMREMGenerator(ren);
-  if (T.RoomEnvironment) sc.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture;
+  var envRT = null;   /* 08.12: прежнюю карту окружения освобождаем - раньше каждая новая оставалась в видеопамяти */
+  if (T.RoomEnvironment) { envRT = pm.fromScene(new T.RoomEnvironment(), .04); sc.environment = envRT.texture; }
   /* окружение из самой комнаты: блики и отражения на предметах повторяют её свет */
   G.bakeEnv = function (x, y, z) { var p = sc.position.clone(), f = sc.fog, bg = sc.background ? sc.background.clone() : null, hid = [], op = [];
     /* прозрачное и светящееся наложением в карту окружения не пишем (иначе в ней мусор) */
     sc.traverse(function (m) { var mt = m.material; if (!mt || !m.visible) return; var tr = m.isPoints || m.isSprite || m.isLine || (Array.isArray(mt) ? mt.some(function (q) { return q.transparent; }) : (mt.transparent || mt.blending !== T.NormalBlending || mt.wireframe)); if (!tr) return;
       if (m.userData.floor) { mt.transparent = false; op.push(m); } else { m.visible = false; hid.push(m); } });
     var mv = mirror.visible; sc.fog = null; sc.position.set(-x, -y, -z); sc.updateMatrixWorld(true); mirror.visible = false;
-    var e = pm.fromScene(sc, .035, .1, 60).texture; sc.position.copy(p); sc.updateMatrixWorld(true); mirror.visible = LIVE ? mv : true; sc.fog = f; sc.background = bg;
+    var rt = pm.fromScene(sc, .035, .1, 60), e = rt.texture, rt0 = envRT; envRT = rt; sc.position.copy(p); sc.updateMatrixWorld(true); mirror.visible = LIVE ? mv : true; sc.fog = f; sc.background = bg;
     hid.forEach(function (m) { m.visible = true; }); op.forEach(function (m) { m.material.transparent = true; });
-    sc.environment = e; return e; };
+    sc.environment = e; if (rt0 && rt0 !== rt) try { rt0.dispose(); } catch (er) {} return e; };
   var composer = null, bloom = null, fin = null;
   var gl = ren.getContext(), GL2 = ren.capabilities.isWebGL2;
   var canHDR = GL2 && !!(ren.extensions.get('EXT_color_buffer_float') || ren.extensions.get('EXT_color_buffer_half_float'));

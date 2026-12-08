@@ -278,7 +278,7 @@ function build(X) {
   function call() { if (Lf.st === 'open') { menu(); return; } if (Lf.st !== 'idle') return; Lf.st = 'coming'; Lf.tm = 0; lamp(true); drawDisp(Lf.cab, Lf.cab > 1 ? -1 : 0); recard(); }
   function menu() { if (Lf.st !== 'open') return; var S = window.SHKOLA_HOLL; if (!S || !S.menu) return; Lf.st = 'menu'; X.hold(true); X.unsel(); S.menu(); }
   /* каждый кадр: лифт едет, двери, мигание кнопки, кнопка "К лифту" */
-  var vT = new T.Vector3(), near = false, goB = null, hinted = false, tOpen = 0;
+  var vT = new T.Vector3(), near = false, goB = null, hinted = false, tOpen = 0, goT = 0;
   X.TICK.push(function (t, dt) {
     if (Lf.st === 'coming') { Lf.tm += dt; if (Lf.tm > .5) { Lf.tm = 0; if (Lf.cab > 1) { Lf.cab--; drawDisp(Lf.cab, Lf.cab > 1 ? -1 : 0); } else { Lf.st = 'opening'; Lf.want = 1; ding(); lamp(false); drawDisp(1, 0); } } }
     if (Lf.open !== Lf.want) { var k = Lf.open + Math.sign(Lf.want - Lf.open) * dt / 1.05; if ((Lf.want - Lf.open) * (Lf.want - k) <= 0) k = Lf.want; doors(k);
@@ -286,7 +286,8 @@ function build(X) {
     if (Lf.st === 'open' && !near && X.sel() !== Lf.click) { tOpen += dt; if (tOpen > 9) { Lf.st = 'closing'; Lf.want = 0; } } else tOpen = 0;   /* ушёл от открытого лифта - двери закроются сами */
     Lf.pulse.visible = Lf.st === 'idle'; if (Lf.pulse.visible) { var s = 1 + .35 * Math.sin(t * 3.2); Lf.pulse.scale.setScalar(s); Lf.pulse.material.opacity = .55 + .35 * Math.sin(t * 3.2); }
     near = X.pos.distanceTo(vT.set(.35, X.pos.y, NZ + 2.4)) < 2.7;
-    if (goB) { var show = !near && !X.anim() && !X.sel() && (Lf.st === 'idle' || Lf.st === 'open'); if (show !== goB._on) { goB._on = show; goB.classList.toggle('on', show); } }
+    if (goB) { var show = !near && !X.anim() && !X.sel() && (Lf.st === 'idle' || Lf.st === 'open'); goT = show ? goT + dt : 0; show = goT > .45;   /* 08.12: кнопка мигала на старте (успевала показаться до входа в холл) */
+      if (show !== goB._on) { goB._on = show; goB.classList.toggle('on', show); } }
   });
 
   /* ---------- ресепшен: кремовая стойка с неоновой полосой ---------- */
@@ -410,6 +411,7 @@ function build(X) {
     X.fly(new T.Vector3(0, 0, NZ - 1.25), new T.Vector3(0, 1.5, 2), 1.5, function () { drawDisp(n, n > 1 ? 1 : 0); if (Lf.st === 'board') Lf.want = 0; });
     setTimeout(function () { if (Lf.st === 'board' && Lf.cb) { var f = Lf.cb; Lf.cb = null; Lf.st = 'ride'; f(); } }, 4500); };   /* страховка: если вкладку свернули, поездка всё равно начнётся */
   HK.refresh = function () { drawBoard(); };
+  HK.still = function () { return Lf.st === 'menu' && Lf.open === Lf.want; };   /* 08.12: открыто меню этажей, двери уже стоят - кадр холла можно не рисовать */
   HK.open = function (opt) { opt = opt || {}; hinted = false; tOpen = 0; Lf.cb = null; drawBoard(); lamp(false);
     if (opt.spawn) { Lf.st = 'open'; Lf.want = 1; doors(1); Lf.cab = 1; drawDisp(1, 0); if (opt.menu) { Lf.st = 'menu'; X.hold(true); var S = window.SHKOLA_HOLL; if (S && S.menu) S.menu(true); } }
     else { Lf.st = 'idle'; Lf.want = 0; doors(0); if (Lf.cab < 2) Lf.cab = 2 + Math.floor(Math.random() * 4); drawDisp(Lf.cab, 0);

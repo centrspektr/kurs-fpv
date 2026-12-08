@@ -96,6 +96,8 @@ css.textContent = [
 '#shInE{min-height:18px;color:#ff8ea0;font:600 13.5px ShM;margin-top:6px}#shIn .rw{display:flex;gap:8px}#shIn .rw .shBtn{margin-top:6px;padding:12px}',
 '@media (max-height:430px){#shIn{align-items:flex-start}#shIn .bx{padding:10px 14px}#shIn p{font-size:13.5px;margin-bottom:6px}#shInC{font-size:20px;padding:7px}}',
 '#shPr{margin:10px 0 2px}#shPr button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--c,#7cf3ff);border-radius:14px;padding:11px 14px;background:#121733;color:#e8ecff;font:700 15px ShM;cursor:pointer}#shPr small{display:block;font:600 12.5px ShM;color:#a7acd2;margin-top:2px}#shPr b{font-size:22px}',
+'body.sh-kom #muzG{display:none}',
+'body.sh-hide:not(.sh-tvq) #kmn .k-top{visibility:hidden}',   /* 08.12: из-под окна задания торчала стрелка "назад" комнаты */   /* 08.12: в комнате практики своя шестерёнка (открывает те же настройки) - шестерёнка школы закрывала её и громкость */
 '@media (min-width:620px){body.sh-holl #shFls{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}',
 '@media (max-height:430px){body.sh-holl .shFl{padding:7px 12px;margin-bottom:7px}body.sh-holl .shFl .n{width:38px;height:38px;font-size:16px}body.sh-holl #shLift .sub{font-size:16px;margin-bottom:8px}}'
 ].join('\n');
@@ -388,7 +390,7 @@ $('winX').addEventListener('click', function (e) { e.stopImmediatePropagation();
 var gb = $('gearB'); if (gb) gb.hidden = true; var nx = $('nxB'); if (nx) nx.hidden = true;
 /* комнаты от первого лица (iframe, komnaty.js) просят окно задания */
 window.KURS_OPEN_TASK = function (tid) { if (!K.lib[tid]) return false; openWin(tid); return true; };
-window.KURS_KOMNATA_OUT = function () { roomShut = Date.now(); D.body.classList.remove('sh-room');
+window.KURS_KOMNATA_OUT = function () { roomShut = Date.now(); D.body.classList.remove('sh-room', 'sh-kom');
   if (PRAC) { PRAC = false; DIRECT = false;   /* из комнаты практики (зашли с урока) - обратно к лифту; шаги "назад" убираем после текущего события */
     setTimeout(function () { var st = history.state && history.state.sh; if (st === 'room') { ignorePop = true; history.go(-2); } else if (st === 'floor') { ignorePop = true; history.back(); } need = true; back(); }, 0); return; }
   if (FL) zone(FL.zone); need = true; };
@@ -398,7 +400,7 @@ var PRAC = false;
 function floorWin(i) { var m = MODS[i]; openWin(null, 'Задания этажа ' + m.n, m.id); var r = roomOf(m), top = D.querySelector('#wpane .wtop');
   if (r && r.type === 'i' && ROOM && DIRECT && top) { var d = el('div', null, '<button type="button"><b>🚪</b><span>Комната практики: ' + esc(r.name) + '<small>Те же задания, но в комнате от первого лица</small></span></button>'); d.id = 'shPr'; d.style.setProperty('--c', col(i)); top.parentNode.insertBefore(d, top.nextSibling); d.firstChild.onclick = function () { practice(i); }; } }
 function practice(i) { if (!ROOM || !DIRECT || !window.KURS_KOMNATA) return; var pr0 = $('shPr'); if (pr0) pr0.remove(); win.classList.remove('on'); D.body.classList.remove('sh-hide'); winTid = null;
-  var r = ROOM; ROOM = null; try { r.close(); } catch (e) {} PRAC = true; D.body.classList.add('sh-room'); KURS_KOMNATA.open(MODS[i].id); }
+  var r = ROOM; ROOM = null; try { r.close(); } catch (e) {} PRAC = true; D.body.classList.add('sh-room', 'sh-kom'); KURS_KOMNATA.open(MODS[i].id); }
 
 /* ============ КОМНАТЫ ============ */
 var ROOM = null;
@@ -410,7 +412,7 @@ function enterRoom(i, tv) { var m = MODS[i], r = tv ? { type: 'k' } : roomOf(m);
       tasks: UL && tv ? function () { floorWin(i); } : null,
       exit: function () { exitRoom(false); } }, tv ? { sit: true, lesson: tv.lesson } : null);
     push('room');
-  } else KURS_KOMNATA.open(m.id); }
+  } else { D.body.classList.add('sh-kom'); KURS_KOMNATA.open(m.id); } }
 function exitRoom(byBack) { if (!ROOM) return; var r = ROOM; ROOM = null; D.body.classList.remove('sh-room'); try { r.close(); } catch (e) {}
   if (DIRECT) { DIRECT = false;   /* пришли из лифта прямо в комнату - выходим обратно к лифту */
     if (!byBack && history.state && history.state.sh === 'room') { ignorePop = true; history.go(-2); } else if (byBack && history.state && history.state.sh === 'floor') { ignorePop = true; history.back(); }

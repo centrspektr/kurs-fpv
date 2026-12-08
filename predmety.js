@@ -120,7 +120,8 @@ function beacon(scene, col) { var g = new T.Group(), c = new T.Color(col || '#ff
 /* список "что найти" в углу экрана */
 var CSS2 = '.prd-list{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none;background:rgba(8,12,28,.72);border:1px solid rgba(255,211,110,.4);border-radius:12px;padding:8px 12px;color:#fff;font:600 13px/1.4 Manrope,"Segoe UI",system-ui,sans-serif;max-width:min(78vw,330px)}' +
   '.prd-list b{display:block;color:#ffd36e;font-size:12px;letter-spacing:.04em;margin-bottom:2px}.prd-list div.ok{opacity:.55;text-decoration:line-through}.prd-list small{color:#cfe9ff;font-weight:600}' +
-  '@media (max-width:700px){.prd-list{font-size:11.5px;top:calc(58px + env(safe-area-inset-top,0px));padding:6px 9px}}';
+  '@media (max-width:700px){.prd-list{font-size:11.5px;top:calc(58px + env(safe-area-inset-top,0px));padding:6px 9px}}' +
+  '@media (pointer:coarse) and (max-height:500px){.prd-list{font-size:11px;line-height:1.3;top:calc(56px + env(safe-area-inset-top,0px));padding:5px 9px;max-width:min(46vw,250px);background:rgba(8,12,28,.6)}.prd-list b{font-size:10.5px}.prd-list small{font-size:10px}}';   /* 08.12: на телефоне лёжа список занимал треть экрана */
 function spisok(root) { if (!document.getElementById('prd-css2')) { var st = document.createElement('style'); st.id = 'prd-css2'; st.textContent = CSS2; document.head.appendChild(st); }
   var el = document.createElement('div'); el.className = 'prd-list'; el.style.display = 'none'; (root || document.body).appendChild(el);
   return { set: function (title, rows) { var h = '<b></b>'; rows.forEach(function () { h += '<div><span></span> <small></small></div>'; }); el.innerHTML = h; el.querySelector('b').textContent = title;
