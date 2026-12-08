@@ -595,11 +595,13 @@ function make(cfg) {
        На ручной "Низкой" и на самой нижней ступени всё как раньше: без сглаживания. */
     var aa0 = !MOB || !!(AV && !AV.manual && AV.rung().t === 0 && AV.index() >= 2);
     R = new T.WebGLRenderer({ antialias: aa0, powerPreference: 'high-performance' });
+    R.debug.checkShaderErrors = /[?&]fps\b/.test(location.search);   /* 08.12: проверка каждого шейдера заставляет телефон ждать его сборки - включаем только с ?fps */
     R.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); R.setSize(innerWidth, innerHeight);
     R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .92;
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; cv = R.domElement; root.prepend(cv);
     S = new T.Scene(); S.background = new T.Color('#05060f'); S.fog = new T.Fog('#070914', 28, 70);
-    if (T.RoomEnvironment) { var pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; }
+    var envNow = function () { if (T.RoomEnvironment && !S.environment) { var pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; pm.dispose(); } };
+    if (!(window.INTER && cfg.grafika !== false)) envNow();   /* 08.12: с новой графикой окружение строит inter.js - второй раз то же самое не считаем (быстрее вход, меньше видеопамяти) */
     CAM = new T.PerspectiveCamera(64, innerWidth / innerHeight, .05, 200);
     if (window.INTER && cfg.grafika !== false) { var gs = (!cfg.styleFix && (/[?&]s=([ABC])/.exec(location.search) || [])[1]) || cfg.style || 'C';
       var q0 = AV ? TN[AV.rung().t] : gq(), KQ0 = window.KACHESTVO;
@@ -607,7 +609,7 @@ function make(cfg) {
           mirror: AV ? (q0 === 'high' || (!AV.manual && KQ0.guess0 === 'high')) : (!window.KACHESTVO || gq() === 'high'), live: !!AV, tex: cfg.tex || 'proba/modul3/tex/' });
         if (AV && !GX.canFx && AV.rung().t) { avMake(false); GX.tier(0); }
         if (AV) { KQ0.on(function () { if (!AV) return; AV.set((KQ0.manual || QPAR) ? KQ0.level : 'auto'); }); if (KQ0.sync && !AV.manual) KQ0.sync(TN[AV.rung().t]); window.GRAFIKA_LIVE = true; }
-        gfit(); } catch (e) { GX = null; AV = null; } }
+        gfit(); } catch (e) { GX = null; AV = null; } if (!GX) envNow(); }
     var OKH = GX && window.KOMNATA_OKNO && KOMNATA_OKNO[cfg.mid]; if (OKH && OKH.pre) try { OKH.pre(cfg); } catch (e) { OKH = null; } HK = OKH;   /* 18.11 (проба new.html): теория у большого окна - teoriya-okno.js */
     mats(); room();
     if (cfg.monitor) monitor(cfg.monitor);
@@ -629,7 +631,7 @@ function make(cfg) {
       anim: function () { return !!anim; }, view: function (p, l) { pos.copy(p); var v = aimAt(l); yaw = v[0]; pitch = v[1]; SIT = { uT: 1e9, y: yaw, p: pitch }; } });   /* view - для снимков: поставить камеру */ } catch (e) { OKN = null; if (window.console) console.warn('okno', e); }
     if (cfg.signs) cfg.signs.forEach(function (s) { label(s[0], s[1], s[2] || MC, s[3], s[4], s[5], s[6]); });
     guideBuild(); adoptG(); if (GX) setTimeout(function () { if (FIN) return; adoptG(); try { GX.bakeEnv(0, 1.6, 0); } catch (e) {} }, 1500);
-    addEventListener('resize', function () { if (!on) return; CAM.aspect = innerWidth / innerHeight; if (!anim) { var sf = SIT && sitFit(); CAM.fov = sf ? sf.fov : fov0(); } CAM.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); gfit(); });
+    addEventListener('resize', function () { if (!on) return; stillN = 0; CAM.aspect = innerWidth / innerHeight; if (!anim) { var sf = SIT && sitFit(); CAM.fov = sf ? sf.fov : fov0(); } CAM.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); gfit(); });
     input(); built = true;
   }
 
@@ -759,11 +761,13 @@ function make(cfg) {
     SIT.y = yaw; SIT.p = pitch; }
 
   /* ---------- кадр ---------- */
-  var last = 0, raf = 0;
+  var last = 0, raf = 0, stillN = 0;
   function frame() {
     if (!on) return; raf = requestAnimationFrame(frame);
     var raw = clock.getDelta(), dt = Math.min(.05, raw), t = clock.elapsedTime;
     if (paused && !anim) return;
+    /* 08.12: поверх комнаты открыто меню (холл: выбор этажа) и ничего не движется - кадр не рисуем: телефон не греется зря */
+    if (HOLD && !anim && HK && HK.still && HK.still()) { if (++stillN > 3) return; } else stillN = 0;
     TICK.forEach(function (f) { f(t, dt); }); monTick(t, dt); guideTick(t, dt);
     if (anim) { anim.t += Math.min(.25, raw); var u = Math.min(1, anim.t / anim.d); anim.step(u); if (u >= 1) { var a = anim; anim = null; a.end && a.end(); } }
     else {

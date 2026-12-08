@@ -16,6 +16,13 @@ window.STUDIYA = function (ren, sc, o) {
   o = o || {}; var R = o.size || 1, cA = o.rimA || '#7cf3ff', cB = o.rimB || '#c77dff';
   var weak = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); /* на телефоне тень полегче */
   ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMappingExposure = 1.02;
+  /* 08.12: на телефоне тренажёр рисовался в двойной резкости со сглаживанием и не умел упрощаться. Теперь старт с резкости 1.5,
+     а если кадры идут медленно (дольше 30 мс) - резкость сама шагает вниз: 1.25, потом 1.0. ?rezk=0 в адресе - как было. */
+  if (weak && !/[?&]rezk=0\b/.test(location.search)) (function () { var steps = [1.5, 1.25, 1], k = 0, n = 0, sum = 0, skip = 50, last = 0;
+    function put() { ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, steps[k])); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }
+    put(); window.STUDIYA_REZK = function () { return steps[k]; };
+    (function tick(t) { requestAnimationFrame(tick); var d = t - last; last = t; if (document.hidden || d > 400) { n = 0; sum = 0; return; } if (skip > 0) { skip--; return; }
+      sum += d; if (++n < 45) return; var avg = sum / n; n = 0; sum = 0; if (avg > 30 && k < steps.length - 1) { k++; skip = 30; put(); } })(0); })();
   sc.background = new T.Color('#070818'); sc.fog = null;
   var env = new T.PMREMGenerator(ren).fromScene(new T.RoomEnvironment(), .03).texture;
   /* фон: большой купол, у горизонта светлее, за предметом цветное зарево */

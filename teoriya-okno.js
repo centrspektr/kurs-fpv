@@ -102,15 +102,16 @@ function make(X) {
   var bot = new T.Mesh(new T.CircleGeometry(R0, 48), B('#02020a')); bot.rotation.x = -PI / 2; bot.position.set(0, -34, -3); root.add(bot);
 
   /* ---------- летающий город: острова с башнями ---------- */
-  var wt = new T.CanvasTexture(winCanvas()); wt.encoding = T.sRGBEncoding; wt.wrapS = wt.wrapT = T.RepeatWrapping;
+  var wt = new T.CanvasTexture(winCanvas()); wt.encoding = T.sRGBEncoding; wt.wrapS = wt.wrapT = T.RepeatWrapping; var twM = new T.MeshBasicMaterial({ map: wt, fog: false });
   var rock = GX.std(VAR === 'B' ? '#3a2433' : '#1c1a33', .9, .1), top = B(VAR === 'B' ? '#2a1830' : '#11122a'), r = rnd0(3), isl = [];
   [[-36, -9, -42, 6], [-14, -4, -64, 8], [8, -12, -40, 5], [28, -6, -56, 7], [46, -10, -40, 5], [-52, -2, -66, 7], [18, 2, -80, 8], [-4, -17, -50, 6]].forEach(function (p, k) {
     var g = new T.Group(); g.position.set(p[0], p[1], p[2]); var s = p[3];
     var cone = new T.Mesh(new T.ConeGeometry(s, s * 1.5, 7), rock); cone.rotation.x = PI; cone.position.y = -s * .75; g.add(cone);
     var disc = new T.Mesh(new T.CylinderGeometry(s, s * .96, .6, 18), top); g.add(disc);
     var ringC = new T.Color(PAL.city[k % 4]).multiplyScalar(1.4), rg = new T.Mesh(new T.TorusGeometry(s * .98, .12, 6, 40), new T.MeshBasicMaterial({ color: ringC, fog: false, toneMapped: false })); rg.rotation.x = PI / 2; rg.position.y = .2; g.add(rg);
-    var nb = 4 + Math.floor(r() * 5); for (var j = 0; j < nb; j++) { var a = r() * PI * 2, d = r() * s * .7, bw = 1.2 + r() * 2, bh = 2.5 + r() * r() * s * 2.2, t2 = wt.clone(); t2.needsUpdate = true; t2.repeat.set(bw / 3, bh / 6);
-      var tw = new T.Mesh(new T.BoxGeometry(bw, bh, bw), new T.MeshBasicMaterial({ map: t2, fog: false })); tw.position.set(Math.cos(a) * d, bh / 2 + .3, Math.sin(a) * d); g.add(tw);
+    var nb = 4 + Math.floor(r() * 5); for (var j = 0; j < nb; j++) { var a = r() * PI * 2, d = r() * s * .7, bw = 1.2 + r() * 2, bh = 2.5 + r() * r() * s * 2.2, tg = new T.BoxGeometry(bw, bh, bw), tu = tg.attributes.uv;
+      for (var q = 0; q < tu.count; q++) tu.setXY(q, tu.getX(q) * bw / 3, tu.getY(q) * bh / 6);   /* 08.12: окна башен - одна общая фактура и один материал (было 57 копий фактуры в видеопамяти), повтор окон задаём координатами */
+      var tw = new T.Mesh(tg, twM); tw.position.set(Math.cos(a) * d, bh / 2 + .3, Math.sin(a) * d); g.add(tw);
       if (r() > .5) { var tip = new T.Mesh(new T.BoxGeometry(.15, 1.6, .15), new T.MeshBasicMaterial({ color: new T.Color(PAL.city[j % 4]).multiplyScalar(1.5), fog: false, toneMapped: false })); tip.position.set(tw.position.x, bh + 1.1, tw.position.z); g.add(tip); } }
     g.userData.y0 = p[1]; g.userData.ph = r() * 6; root.add(g); isl.push(g); });
 
